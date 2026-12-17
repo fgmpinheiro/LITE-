@@ -40,6 +40,10 @@ do LITE.
 
 
 
+## Projetos
+
+- [GNSS aplicado à meteorologia](GNSS/) — [Documentação](GNSS/docs/) · [Códigos](GNSS/codigos/) · [Dados](GNSS/dados/)
+
 ## Responsável
 
 **Prof. Francisco Geraldo de Melo Pinheiro**  

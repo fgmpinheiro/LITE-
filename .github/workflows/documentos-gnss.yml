@@ -1,0 +1,89 @@
+name: Atualizar documentos GNSS
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'GNSS/docs/**'
+      - '.github/workflows/documentos-gnss.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: documentos-gnss
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Atualizar os três índices
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import quote, unquote
+          import re
+
+          docs = Path("GNSS/docs")
+          start = "<!-- GNSS:AUTO -->"
+          end = "<!-- /GNSS:AUTO -->"
+          def split(text):
+              before, marker, rest = text.partition(start)
+              if not marker:
+                  return text, "", ""
+              body, close, after = rest.partition(end)
+              if not close or start in after:
+                  raise ValueError("Verifique os marcadores GNSS:AUTO")
+              return before, body, after
+
+          # Os links editoriais ficam intactos. Descrições novas podem ser
+          # escritas após o travessão no índice automático de GNSS/docs.
+          source = (docs / "README.md").read_text()
+          before, body, after = split(source)
+          manual = {unquote(x) for x in re.findall(r'\]\(([^)]+)\)', before + after)}
+          notes = {unquote(x): note for x, note in
+                   re.findall(r'\]\(([^)]+)\) — (.+)', body)}
+          items = []
+          for f in sorted(docs.rglob("*"), key=lambda p: str(p).casefold()):
+              rel = f.relative_to(docs)
+              if (not f.is_file() or f.is_symlink() or f.name.lower() == "readme.md"
+                  or any(x.startswith(".") for x in rel.parts) or str(rel) in manual):
+                  continue
+              label = " ".join(f.name.split())
+              label = "".join(c if c.isalnum() or c in " .-" else f"&#{ord(c)};" for c in label)
+              items.append((f, label, notes.get(str(rel), "")))
+
+          for path in [Path("README.md"), Path("GNSS/README.md"), docs / "README.md"]:
+              text = path.read_text()
+              left, _, right = split(text)
+              if start not in text:
+                  if not items:
+                      continue
+                  if path == Path("README.md"):
+                      left, sep, right = text.partition("## Responsável")
+                      right = sep + right
+                  left = left.rstrip() + "\n\n"
+                  right = "\n\n" + right if right else "\n"
+              lines = [start]
+              if items:
+                  lines += ["### Documentos adicionais de GNSS", ""]
+                  for f, label, note in items:
+                      url = quote(str(f.relative_to(path.parent)))
+                      lines.append(f"- [{label}]({url})" + (" — " + note if note else ""))
+              lines.append(end)
+              updated = left + "\n".join(lines) + right
+              if updated != text:
+                  path.write_text(updated)
+          PY
+          git add -- README.md GNSS/README.md GNSS/docs/README.md
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Atualiza os índices de documentos GNSS'
+            git push origin HEAD:main
+          fi

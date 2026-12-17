@@ -43,8 +43,8 @@ do LITE.
 ## Projetos
 
 - [GNSS aplicado à meteorologia](GNSS/) — [Documentação](GNSS/docs/) · [Códigos](GNSS/codigos/) · [Dados](GNSS/dados/)
-  - [Fontes de erro no posicionamento GPS (PDF)](GNSS/docs/erros_posicionamento_GPS.pdf)
-  - [Análise do PDF pelo Claude (ODT)](GNSS/docs/uma%20an%C3%A1lise%20do%20claude.odt)
+  - [Fontes de erro no posicionamento GPS (PDF)](GNSS/docs/erros_posicionamento_GPS.pdf) — Explica como erros nos relógios, atrasos atmosféricos e reflexões do sinal afetam a posição calculada pelo GPS.
+  - [Análise do PDF pelo Claude (ODT)](GNSS/docs/uma%20an%C3%A1lise%20do%20claude.odt) — Revisa os cálculos de atraso ionosférico do PDF e explica a diferença entre atraso e cintilação do sinal.
 
 ## Responsável
 

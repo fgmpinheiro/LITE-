@@ -12,5 +12,5 @@ Para reproduzir uma análise, registre no relatório a estação, o período de 
 
 ## Posicionamento GPS
 
-- [Fontes de erro no posicionamento GPS (PDF)](docs/erros_posicionamento_GPS.pdf)
-- [Análise do PDF pelo Claude (ODT)](docs/uma%20an%C3%A1lise%20do%20claude.odt)
+- [Fontes de erro no posicionamento GPS (PDF)](docs/erros_posicionamento_GPS.pdf) — Explica como erros nos relógios, atrasos atmosféricos e reflexões do sinal afetam a posição calculada pelo GPS.
+- [Análise do PDF pelo Claude (ODT)](docs/uma%20an%C3%A1lise%20do%20claude.odt) — Revisa os cálculos de atraso ionosférico do PDF e explica a diferença entre atraso e cintilação do sinal.

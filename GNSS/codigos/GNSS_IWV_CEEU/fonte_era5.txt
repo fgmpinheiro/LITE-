@@ -1,0 +1,1 @@
+https://archive-api.open-meteo.com/v1/archive?latitude=-3.87755&longitude=-38.42554&elevation=30.49&start_date=2011-04-02&end_date=2011-04-29&hourly=temperature_2m,surface_pressure&models=era5&timezone=UTC

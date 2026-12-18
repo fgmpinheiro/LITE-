@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+resultados/
+entrada/
+obs/
+sp3/
+bin/
+antenas.atx
+era5.json
+/obs
+/sp3
+/iwv2023

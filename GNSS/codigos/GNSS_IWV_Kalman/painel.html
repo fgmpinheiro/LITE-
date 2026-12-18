@@ -1,0 +1,54 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Comparação GNSS | CEEU • Eusébio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f6;color:#153447;font:15px system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:30px 4%}header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header small{color:#00756c;font-weight:800;letter-spacing:2px}h1{font-size:clamp(25px,4vw,38px);margin:6px 0;letter-spacing:-1.2px}p,footer,small{color:#456477;line-height:1.6}p{margin:4px 0}select,a,button{font:inherit;border:1px solid #c0d1d9;background:white;border-radius:8px;padding:9px;color:inherit;text-decoration:none;cursor:pointer}button:disabled{opacity:.35}a{background:#14374d;color:white}section,article{background:white;border:1px solid #dae5e7;border-radius:14px;padding:18px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:12px;margin:22px 0 14px}strong{font-size:23px;display:block;font-variant-numeric:tabular-nums}h2{font-size:18px;margin:0}canvas{width:100%;height:clamp(275px,40vh,430px);display:block;cursor:crosshair}output{display:block;background:#eef5f6;padding:12px;border-radius:8px;line-height:1.7;font-variant-numeric:tabular-nums}footer{margin-top:16px;font-size:14px}label{font-weight:600}input{accent-color:currentColor}summary{cursor:pointer;font-weight:bold}details{margin-top:12px}b{color:#153447}#period{font-size:14px}
+</style>
+<style>main{max-width:1320px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:10px;border-bottom:1px solid #e0ebee;white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:13px}#table{overflow:auto}section{margin:14px 0}#controls{justify-content:flex-start;margin:18px 0}canvas{height:350px}#diff{height:195px}h1{font-size:32px}label{font-size:14px}nav select{max-width:100%}.hint{font-size:13px}#cards{margin:12px 0}article{border-top:4px solid var(--accent)}</style>
+<main><header><div><small>LITE &nbsp; / &nbsp; GNSS &nbsp; • &nbsp; ESTAÇÃO CEEU</small><h1>Vapor d’água e atraso troposférico</h1><p>Eusébio, CE &nbsp; · &nbsp; 3 a 27 de abril de 2011 &nbsp; · &nbsp; GPST</p></div><nav><a href="serie.csv" download>Série CSV</a><a href="metricas.csv" download>Métricas CSV</a></nav></header>
+<nav id="controls"><select id="day" aria-label="Dia"></select><select id="variable" aria-label="Variável"><option value="0">IWV · kg/m²</option><option value="1">ZTD · mm</option></select><select id="mode" aria-label="Estimador"><option value="0">LITE · Kalman direto</option><option value="3">LITE · suavização RTS</option></select><select id="cut" aria-label="Convergência"><option value="2">Após 60 min</option><option value="1">Todas as épocas comuns</option></select></nav>
+<div id="cards"></div>
+<section><div class="row"><h2 id="title"></h2><nav id="legend"></nav></div><canvas id="plot" aria-label="Séries comparadas"></canvas><output id="readout"></output>
+<p class="hint">Intervalo de 5 minutos. Os espaços em branco indicam falta de solução comum ou corte de convergência. As médias usam as mesmas épocas nos três métodos.</p></section>
+<section><h2 id="diffTitle"></h2><canvas id="diff" aria-label="Diferenças em relação ao GipsyX"></canvas><div id="table"></div><p class="hint">Viés = média de A − B. RMSE = raiz da média das diferenças ao quadrado. MAE = média dos valores absolutos. r = correlação de Pearson. GipsyX é uma referência de comparação, sem validação independente.</p></section>
+<footer><b>Conversão comum dos três métodos</b> · FONTE_MET · Tm de Bevis · ZHD calculado com a pressão da estação estimada<br>GipsyX usa WetZ + DryZ fixo de 2,293609 m. LITE e RTKLIB usam estação fixa, GPS L1/L2 e SP3 EMR. A suavização RTS utiliza também observações futuras no mesmo arco. O corte de 60 min vale para os dois filtros após o início diário ou lacunas superiores a 15 min. Não garante convergência.</footer></main>
+<script>
+const data=/*PONTOS*/[], $=x=>document.getElementById(x), fmt=(x,n=2)=>Number.isFinite(x)?x.toFixed(n).replace('.',','):'—', date=x=>x.slice(0,10).split('-').reverse().join('/'), time=x=>Date.parse(x+'Z')/1000, mean=v=>v.reduce((s,x)=>s+x,0)/v.length, colors=['#007a6c','#3154b6','#c24f13'];
+const day=$('day');day.add(new Option('Período completo',''));for(let d of new Set(data.map(r=>r[0].slice(0,10))))day.add(new Option(date(d),d));
+let rows,names,unit,from,span,visible=[true,true,true];
+function update(){
+ let z=+$('variable').value,k=+$('mode').value,cut=+$('cut').value,fac=z?1000:1;
+ names=[k?'LITE RTS':'LITE','GipsyX','RTKLIB'];unit=z?'mm':'kg/m²';
+ rows=data.filter(r=>r[0].startsWith(day.value)&&r[cut]).map(r=>[time(r[0]),...[k,1,2].map(i=>fac*r[3+4*z+i])]);
+ from=time((day.value||data[0][0].slice(0,10))+'T00:00:00');span=day.value?86400:25*86400;
+ $('title').textContent=(z?'Atraso zenital total':'Vapor d’água integrado')+' ('+unit+')';
+ $('diffTitle').textContent='Diferenças em relação ao GipsyX ('+unit+')';
+ $('cards').innerHTML=[...names,'Épocas comuns'].map((n,i)=>'<article style="--accent:'+(colors[i]||'#193b4d')+'"><small>'+n+(i<3?' · média':'')+'</small><strong>'+(i<3?fmt(mean(rows.map(r=>r[i+1])))+' '+unit:rows.length.toLocaleString('pt-BR'))+'</strong></article>').join('');
+ $('legend').innerHTML=names.map((n,i)=>'<label style="color:'+colors[i]+'"><input type="checkbox" id="v'+i+'" '+(visible[i]?'checked':'')+'> '+n+'</label>').join('');
+ names.forEach((n,i)=>$('v'+i).onchange=()=>{visible[i]=$('v'+i).checked;paint()});
+ let body='';
+ for(let [i,j] of [[0,1],[2,1],[0,2]]){
+ let a=rows.map(r=>r[1+i]),b=rows.map(r=>r[1+j]),d=a.map((x,t)=>x-b[t]),ma=mean(a),mb=mean(b),sq=x=>x*x;
+ let corr=mean(a.map((x,t)=>(x-ma)*(b[t]-mb)))/Math.sqrt(mean(a.map(x=>sq(x-ma)))*mean(b.map(x=>sq(x-mb))));
+ body+='<tr><td>'+names[i]+' − '+names[j]+'</td>'+[mean(d),mean(d.map(Math.abs)),Math.sqrt(mean(d.map(sq))),corr].map((x,t)=>'<td>'+fmt(x,t===3?3:2)+'</td>').join('')+'</tr>'}
+ $('table').innerHTML='<table><tr><th>A − B</th><th>Viés</th><th>MAE</th><th>RMSE</th><th>r</th></tr>'+body+'</table>';paint()
+}
+function chart(id,diff,mx){
+ let cv=$(id),g=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight,L=58,W=w-L-15,H=h-55,r=devicePixelRatio;
+ cv.width=w*r;cv.height=h*r;g.scale(r,r);g.font='12px system-ui';
+ let series=rows.map(p=>diff?[p[1]-p[2],0,p[3]-p[2]]:p.slice(1)),v=series.flat(),a=Math.min(...v),b=Math.max(...v),pad=Math.max((b-a)*.06,.1);a-=pad;b+=pad;
+ if(diff){b=Math.max(-a,b);a=-b}
+ let X=t=>L+W*(t-from)/span,Y=x=>15+H*(b-x)/(b-a);
+ g.textAlign='right';for(let i=0;i<=4;i++){let x=a+(b-a)*i/4,y=Y(x);g.fillStyle=i==2&&diff?'#8196a5':'#dfebee';g.fillRect(L,y,W,1);g.fillStyle='#466071';g.fillText(fmt(x,1),L-7,y+4)}
+ g.textAlign='center';let step=span>86400?(w<600?7:3)*86400:(w<600?6:3)*3600;
+ for(let s=0;s<span;s+=step){let iso=new Date((from+s)*1000).toISOString();g.fillText(span>86400?date(iso).slice(0,5):iso.slice(11,16),X(from+s),h-15)}
+ for(let k of [2,1,0]){if(!visible[k]||(diff&&k===1))continue;g.beginPath();g.strokeStyle=colors[k];g.lineWidth=1.5;let last=-Infinity;rows.forEach((p,i)=>{g[p[0]-last>300?'moveTo':'lineTo'](X(p[0]),Y(series[i][k]));last=p[0]});g.stroke()}
+ if(mx==null)return;
+ let t=from+(mx-L)*span/W,p=rows.reduce((a,b)=>Math.abs(a[0]-t)<Math.abs(b[0]-t)?a:b);
+ if(Math.abs(t-p[0])>Math.max(150,span/W)){$('readout').textContent='Sem amostra comum neste intervalo.';return}
+ let iso=new Date(p[0]*1000).toISOString();g.fillStyle='#203743';g.fillRect(X(p[0]),15,1,H);
+ $('readout').textContent=date(iso)+' '+iso.slice(11,16)+' GPST   |   '+names.map((n,i)=>n+' '+fmt(p[i+1])).join('   ·   ')+' '+unit;
+}
+function paint(mx){$('readout').textContent='Passe o cursor para consultar as três estimativas.';chart('plot',false,mx);chart('diff',true,mx)}
+for(let id of ['day','mode','cut','variable'])$(id).onchange=update;
+for(let id of ['plot','diff']){$(id).onpointermove=e=>paint(e.offsetX);$(id).onpointerleave=()=>paint()}
+window.onresize=()=>paint();update()
+</script></html>

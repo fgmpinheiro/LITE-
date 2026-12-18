@@ -46,6 +46,9 @@ do LITE.
   - [Fontes de erro no posicionamento GPS (PDF)](GNSS/docs/erros_posicionamento_GPS.pdf) — Explica como erros nos relógios, atrasos atmosféricos e reflexões do sinal afetam a posição calculada pelo GPS.
   - [Análise do PDF pelo Claude (ODT)](GNSS/docs/uma%20an%C3%A1lise%20do%20claude.odt) — Revisa os cálculos de atraso ionosférico do PDF e explica a diferença entre atraso e cintilação do sinal.
 
+- [Eletrocardiografia (ECG)](ECG/) — [Documentação](ECG/docs/) · [Códigos](ECG/codigos/) · [Dados](ECG/dados/)
+  - [Firmware do ESP32](ECG/codigos/esp32/) · [Aplicativo para celular](ECG/codigos/celular/)
+
 ## Responsável
 
 **Prof. Francisco Geraldo de Melo Pinheiro**  
